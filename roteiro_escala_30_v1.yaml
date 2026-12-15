@@ -1,0 +1,254 @@
+snippet:
+  id: roteiro_escala_v1
+  autor_contexto: estudante de ML, banco de dados e IA
+  laboratorio: jogo_da_velha.py (Game Controller/Manager + Minimax + SQLite)
+  premissa: conceito novo só entra quando vira exercício no código que já existe
+  regra: avance de fase quando conseguir explicar o conceito e mostrar ele funcionando
+
+trilha_inicial: [6, 10, 16]
+
+conceitos:
+  # ---------------- FASE 1: código que aguenta crescer ----------------
+  - id: 1
+    nome: separacao_de_responsabilidades
+    fase: 1
+    depends_on: []
+    exercicio: "desenhe quem pode chamar quem, sem olhar o código"
+    criterio_aceite: "diagrama de chamadas bate com o código real (Board, Validator, WinChecker, TurnManager, Renderer, Controller)"
+    status: feito
+
+  - id: 2
+    nome: maquina_de_estados
+    fase: 1
+    depends_on: [1]
+    exercicio: "Menu → Jogando → Fim; impeça jogar depois do fim sem usar if espalhado; centralize no Controller"
+    criterio_aceite: "nenhuma jogada é aceita no estado Fim e as transições existem só no Controller"
+    status: pendente
+
+  - id: 3
+    nome: eventos_observer
+    fase: 1
+    depends_on: [2]
+    exercicio: "ao fazer uma jogada, emita jogada_feita; UI, som e log escutam — ninguém chama ninguém direto"
+    criterio_aceite: "componentes reagem ao evento sem chamadas diretas entre si"
+    status: pendente
+
+  - id: 4
+    nome: interface_contrato
+    fase: 1
+    depends_on: [1]
+    exercicio: "troque o Renderer de console por um que só devolve texto, sem tocar na lógica do jogo"
+    criterio_aceite: "lógica intacta; trocar Renderer vira mudança de configuração, não de código"
+    status: pendente
+
+  - id: 5
+    nome: testes_automatizados
+    fase: 1
+    depends_on: [1, 4]
+    exercicio: "cada critério de aceite vira um teste com nome próprio que falha sozinho"
+    criterio_aceite: "todo conceito novo possui teste nomeado executável via --test"
+    status: pendente
+
+  - id: 6
+    nome: versionamento_git
+    fase: 1
+    depends_on: []
+    exercicio: "git init, primeiro commit jogo_da_velha_v1, e um commit por conceito novo daqui em diante"
+    criterio_aceite: "histórico mostra um commit por conceito; é possível voltar no tempo"
+    status: pendente
+
+  - id: 7
+    nome: logs_observabilidade
+    fase: 1
+    depends_on: [3]
+    exercicio: "registre início, jogada inválida e fim de partida com horário; responda 'o que aconteceu?' só lendo o log"
+    criterio_aceite: "é possível reconstruir uma partida lendo apenas o log"
+    status: pendente
+
+  # ---------------- FASE 2: IA de jogo ----------------
+  - id: 8
+    nome: game_loop
+    fase: 2
+    depends_on: [1, 2]
+    exercicio: "nomeie cada etapa no Controller: entrada → atualização → verificação → desenho"
+    criterio_aceite: "as 4 etapas estão identificadas no código"
+    status: pendente
+
+  - id: 9
+    nome: representacao_bitmask
+    fase: 2
+    depends_on: [1]
+    exercicio: "reescreva o tabuleiro como bitmask (dois inteiros: um para X, um para O) e compare a velocidade"
+    criterio_aceite: "mesmo comportamento com tempo mensurado antes/depois"
+    status: pendente
+
+  - id: 10
+    nome: alfa_beta
+    fase: 2
+    depends_on: [8, 9]
+    exercicio: "adicione poda alfa-beta e conte quantos nós deixam de ser visitados"
+    criterio_aceite: "mesma jogada do Minimax com nós visitados reportados e reduzidos"
+    status: pendente
+
+  - id: 11
+    nome: heuristica
+    fase: 2
+    depends_on: [10]
+    exercicio: "limite a busca a 4 níveis e estime a posição (centro vale mais, linha com 2 vale muito); a IA piora — meça quanto"
+    criterio_aceite: "queda de desempenho da IA quantificada em número"
+    status: pendente
+
+  - id: 12
+    nome: balanceamento_dificuldade
+    fase: 2
+    depends_on: [10, 11]
+    exercicio: "níveis fácil/médio/difícil = profundidade da busca + chance de erro de propósito"
+    criterio_aceite: "3 níveis com comportamento mensuravelmente diferente"
+    status: pendente
+
+  - id: 13
+    nome: mcts
+    fase: 2
+    depends_on: [8, 9, 11]
+    exercicio: "simule partidas aleatórias a partir de uma posição e escolha a jogada com melhor taxa de vitória; compare com Minimax"
+    criterio_aceite: "relatório comparando busca exata (Minimax) × estimativa por amostragem (MCTS)"
+    status: pendente
+
+  # ---------------- FASE 3: banco de dados ----------------
+  - id: 14
+    nome: modelagem_tabelas
+    fase: 3
+    depends_on: []
+    exercicio: "desenhe o diagrama das tabelas partidas e jogadas e a relação entre elas"
+    criterio_aceite: "diagrama corresponde ao schema real"
+    status: feito
+
+  - id: 15
+    nome: chaves_pk_fk
+    fase: 3
+    depends_on: [14]
+    exercicio: "garanta que nenhuma jogada exista sem uma partida válida apontada"
+    criterio_aceite: "inserção de jogada sem partida válida falha (constraint aplicada)"
+    status: pendente
+
+  - id: 16
+    nome: sql_consultas
+    fase: 3
+    depends_on: [14, 15]
+    exercicio: "responda com SQL: 'quantas vezes o X venceu jogando primeiro no centro?' e 'qual abertura mais empata?'"
+    criterio_aceite: "as duas consultas retornam resultados corretos sobre dados reais"
+    status: pendente
+
+  - id: 17
+    nome: indices
+    fase: 3
+    depends_on: [16]
+    exercicio: "gere 100 mil partidas simuladas, meça uma consulta lenta, crie o índice e meça de novo"
+    criterio_aceite: "tempos antes/depois registrados mostrando ganho do índice"
+    status: pendente
+
+  - id: 18
+    nome: transacoes
+    fase: 3
+    depends_on: [14]
+    exercicio: "grave partida + jogadas numa transação só; force um erro no meio e prove que nada ficou pela metade"
+    criterio_aceite: "rollback demonstrado: banco sem dados parciais após falha"
+    status: pendente
+
+  - id: 19
+    nome: migracoes
+    fase: 3
+    depends_on: [14]
+    exercicio: "adicione a coluna dificuldade sem perder as partidas já gravadas, com script de migração versionado"
+    criterio_aceite: "dados antigos intactos + script versionado aplicável"
+    status: pendente
+
+  # ---------------- FASE 4: machine learning ----------------
+  - id: 20
+    nome: dataset
+    fase: 4
+    depends_on: [9, 10]
+    exercicio: "gere todas as posições possíveis e a melhor jogada do Minimax para cada uma — conjunto de treino"
+    criterio_aceite: "dataset gerado com posição + melhor jogada (rótulo) por linha"
+    status: pendente
+
+  - id: 21
+    nome: features
+    fase: 4
+    depends_on: [20]
+    exercicio: "transforme o tabuleiro em 9 números (X = 1, vazio = 0, O = -1) e justifique a escolha"
+    criterio_aceite: "vetor de 9 features definido com justificativa escrita"
+    status: pendente
+
+  - id: 22
+    nome: rotulo_label
+    fase: 4
+    depends_on: [20]
+    exercicio: "a jogada certa do Minimax é a resposta esperada: o modelo aprende a imitar a busca, sem buscar"
+    criterio_aceite: "rótulo = jogada do Minimax em 100% das linhas do dataset"
+    status: pendente
+
+  - id: 23
+    nome: treino_teste
+    fase: 4
+    depends_on: [20, 21, 22]
+    exercicio: "separe 80/20 e nunca avalie no mesmo dado que treinou"
+    criterio_aceite: "split aplicado e avaliação sempre no conjunto de teste"
+    status: pendente
+
+  - id: 24
+    nome: overfitting
+    fase: 4
+    depends_on: [23]
+    exercicio: "treine até decorar e veja a nota cair em posições novas — decorar partida ≠ aprender o jogo"
+    criterio_aceite: "gap entre acurácia de treino e teste medido e explicado"
+    status: pendente
+
+  - id: 25
+    nome: metricas
+    fase: 4
+    depends_on: [23, 8]
+    exercicio: "acurácia não basta: meça vitórias, empates e derrotas do modelo contra o Minimax em partidas completas"
+    criterio_aceite: "resultado de partidas completas modelo × Minimax registrado"
+    status: pendente
+
+  - id: 26
+    nome: aprendizado_por_reforco
+    fase: 4
+    depends_on: [2, 8, 25]
+    exercicio: "agente aprende jogando contra si mesmo, recompensa só no fim (+1 vitória, 0 empate, -1 derrota), sem rótulo pronto"
+    criterio_aceite: "comparação com passo 22 (imitação) apresentada com números"
+    status: pendente
+
+  # ---------------- FASE 5: escala de verdade ----------------
+  - id: 27
+    nome: cache
+    fase: 5
+    depends_on: [10]
+    exercicio: "guarde o resultado do Minimax por posição; na segunda vez que a posição aparece, responda sem buscar"
+    criterio_aceite: "taxa de acertos de cache (hit rate) medida"
+    status: pendente
+
+  - id: 28
+    nome: filas_assincrono
+    fase: 5
+    depends_on: [26]
+    exercicio: "treinar o modelo (Fase 4) roda em segundo plano sem travar o jogo"
+    criterio_aceite: "jogo permanece responsivo durante o treino"
+    status: pendente
+
+  - id: 29
+    nome: api
+    fase: 5
+    depends_on: [2, 8, 27]
+    exercicio: "exponha POST /jogada recebendo o tabuleiro e devolvendo a jogada da IA — seu jogo vira serviço"
+    criterio_aceite: "cliente externo recebe jogada da IA via HTTP"
+    status: pendente
+
+  - id: 30
+    nome: deploy_monitoramento
+    fase: 5
+    depends_on: [29]
+    exercicio: "publique a API, registre cada chamada e acompanhe erro e tempo de resposta com dados reais"
+    criterio_aceite: "outra pessoa joga contra sua IA sem ter seu código — só chamando a API"
+    status: pendente
